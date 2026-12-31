@@ -1,7 +1,7 @@
 # Design and MPC of a Cascaded H-Bridge Multilevel Inverter
 
 ## Overview
-This project implements a five-level Cascaded H-Bridge (CHB) multilevel inverter controlled using Model Predictive Control (MPC) in MATLAB/Simulink.
+This project implements a five-level Cascaded H-Bridge (CHB) multilevel inverter controlled using Finite Control Set Model Predictive Control (FCS-MPC) in MATLAB/Simulink.
 
 ## Objective
 To design and simulate a multilevel inverter system capable of:
@@ -10,8 +10,8 @@ To design and simulate a multilevel inverter system capable of:
 - Eliminating conventional PI controllers and PWM modulators using direct state selection
 
 ## Tools Used
-- MATLAB/Simulink
-- Model Predictive Control (MPC)
+- MATLAB/Simulink (Simscape Electrical)
+- Finite Control Set Model Predictive Control (FCS-MPC)
 - FFT Harmonic Analysis
 
 ## Specifications
@@ -23,16 +23,16 @@ To design and simulate a multilevel inverter system capable of:
 - Sampling time: 20 µs
 - Switching penalty (λ): 0.02
 
-![Simulink Model](results/simulink_model.png)
+![Simulink Model](simulink_model.png)
 
 ## Methodology
 At every 20 µs sampling interval, the controller executes four steps:
-1. Measures the instantaneous load current i(k).
-2. Predicts the next load current i(k+1) for each voltage level using the equation:
+1. Measures the instantaneous load current i(k) through a zero-order hold.
+2. Predicts the next load current i(k+1) for each candidate voltage level using the discrete RL load model:
    `i(k+1) = (1 - R*Ts/L)*i(k) + (Ts/L)*v(k)`
-3. Evaluates a cost function that penalizes tracking error and switch changes:
-   `J = |i_ref(k+1) - i(k+1)| + λ*n_changes`
-4. Applies the voltage level with the lowest cost directly to the inverter switches.
+3. Evaluates a cost function that penalizes tracking error and bridge state changes (with one-sample delay compensation):
+   `J = |i_ref(k+2) - i_pred(k+2)| + λ*n_changes`
+4. Applies the switching state with the lowest cost directly to the 8 inverter switches.
 
 ## Results
 - Load current fundamental: 15.00 A (peak)
@@ -43,15 +43,21 @@ At every 20 µs sampling interval, the controller executes four steps:
 Note: THD is calculated up to the 50th harmonic (2.5 kHz) and excludes higher-frequency switching ripple.
 
 ### Load Current Tracking
-![Current Tracking](results/current_tracking.png)
-![Current FFT](results/current_fft.png)
+![Current Tracking](current_tracking.png)
+![Current FFT](current_fft.png)
 
 ### Inverter Output Voltage
-![Voltage Waveform](results/voltage_scope.png)
-![Voltage FFT](results/voltage_fft.png)
+![Voltage Waveform](voltage_scope.png)
+![Voltage FFT](voltage_fft.png)
+
+## Repository Files
+- `build_chb_mpc_circuit.m` — Script to build, simulate, and compute THD automatically
+- `chb_mpc.m` — FCS-MPC controller function with delay compensation
+- `chb_mpc_circuit.slx` — Switch-level Simscape Electrical model
 
 ## Documentation
-- [Project Report](docs/CHB_MPC_report.pdf)
+- [Project Report (PDF)](CHB_MPC_report.pdf)
+- [Conference Digest Paper (PDF)](CHB_MPC_paper.pdf)
 
 ## Team
 - Anjali Bais
