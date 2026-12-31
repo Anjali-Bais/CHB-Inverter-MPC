@@ -13,6 +13,9 @@ To design and simulate a multilevel inverter system capable of:
 - MATLAB/Simulink (Simscape Electrical)
 - Finite Control Set Model Predictive Control (FCS-MPC)
 - FFT Harmonic Analysis
+  
+## Simulation Model
+5-Level Cascaded H-Bridge (CHB) Inverter Using Model Predictive Current Control (MPC)
 
 ## Specifications
 - Topology: 2-cell cascaded H-bridge (5-level)
